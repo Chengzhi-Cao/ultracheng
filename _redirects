@@ -1,0 +1,5 @@
+# OceanPayment 支付回传：必须放在 /* 通配规则之前
+/payment/return   /.netlify/functions/payment-return    200
+/payment/notify   /.netlify/functions/payment-callback  200
+
+/*  /index.html  200
