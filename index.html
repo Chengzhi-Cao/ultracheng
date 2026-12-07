@@ -396,9 +396,6 @@ footer{background:var(--dark);color:#c8a0b8}
     <div class="s-inner">
       <div class="s-hd"><h2>Featured Products</h2><p>Handcrafted squishies loved by thousands worldwide</p></div>
       <div class="grid" id="home-grid"></div>
-      <div style="text-align:center;margin-top:28px">
-        <button class="btn btn-outline" onclick="goPage('shop')">View All Products →</button>
-      </div>
     </div>
   </div>
   <div class="trust-bar">
@@ -767,8 +764,6 @@ var PRODUCTS = [
   {id:2, name:'Bear Squishy',       nameZH:'小熊捏捏',       desc:'Chubby bear with rosy cheeks. Ultra-huggable, ultra-squishable.',             descZH:'胖乎乎圆圆小熊，超级好捏！',           price:10, img:IMGS['product2'], emoji:'🐻', badge:'Popular'},
   {id:3, name:'Artisan Squishy',    nameZH:'工艺捏捏',       desc:'Handcrafted with pearl bead accents. Each one uniquely decorated.',           descZH:'手工珍珠饰品捏捏，每只独一无二。',     price:15, img:IMGS['product3'], emoji:'💎', badge:'New'},
   {id:4, name:'Bow Squishy',        nameZH:'蝴蝶结捏捏',    desc:'Elegant bow-shaped white and blue squishy. Irresistibly soft and calming.',  descZH:'优雅蝴蝶结造型，白蓝配色，超级解压。', price:20, img:IMGS['product4'], emoji:'🎀', badge:'Limited'},
-  {id:5, name:'Rainbow Squishy Set',nameZH:'彩虹捏捏套装',  desc:'5 vibrant beaded squishies in one set. Colorful, fun, and stress-busting.',  descZH:'五彩珠饰捏捏五件套，颜色缤纷超好玩！', price:25, img:IMGS['product5'], emoji:'🌈', badge:''},
-  {id:6, name:'0.01 Test Squishy',  nameZH:'0.01测试捏捏',   desc:'Extra low-price test item for payment testing. Cute, soft and tiny!',      descZH:'超低价支付测试商品，小巧可爱又柔软！',   price:0.01, img:IMGS['product1'], emoji:'🧪', badge:'Test'},
   {id:7, name:'change your quantity your total', nameZH:'change your quantity your total', desc:'Change your quantity, change your total — great for testing quantity pricing.', descZH:'修改数量即修改总价，适合测试数量计价。', price:1, img:IMGS['product5'], emoji:'🔢', badge:'Test'},
 ];
 
@@ -869,7 +864,7 @@ function renderHomeGrid(){
   var g = document.getElementById('home-grid');
   if(!g) return;
   g.innerHTML='';
-  PRODUCTS.slice(0,4).forEach(function(p){ g.appendChild(makeCard(p)); });
+  PRODUCTS.forEach(function(p){ g.appendChild(makeCard(p)); });
 }
 
 // ═══ SHOP GRID ═══
