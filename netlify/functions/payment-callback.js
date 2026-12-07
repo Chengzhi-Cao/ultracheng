@@ -7,9 +7,9 @@
 
 const crypto = require('crypto');
 
-const ACCOUNT     = process.env.OP_ACCOUNT     || '995388';
-const TERMINAL    = process.env.OP_TERMINAL    || '99538824';
-const SECURE_CODE = process.env.OP_SECURE_CODE || '12345678';
+const ACCOUNT     = process.env.OP_ACCOUNT     || '267513';
+const TERMINAL    = process.env.OP_TERMINAL    || '26751301';
+const SECURE_CODE = process.env.OP_SECURE_CODE || '60L62ZbxnX6NT248pdtfr682r6j0h2N2Td62td64z86x2F4t6vX42DVx404pTBZ4';
 
 // 官方异步通知验签结构（交易通知）
 const SIGN_FIELDS = [

@@ -9,9 +9,9 @@
 
 const crypto = require('crypto');
 
-const ACCOUNT     = process.env.OP_ACCOUNT     || '995388';
-const TERMINAL    = process.env.OP_TERMINAL    || '99538824';
-const SECURE_CODE = process.env.OP_SECURE_CODE || '12345678';
+const ACCOUNT     = process.env.OP_ACCOUNT     || '267513';
+const TERMINAL    = process.env.OP_TERMINAL    || '26751301';
+const SECURE_CODE = process.env.OP_SECURE_CODE || '60L62ZbxnX6NT248pdtfr682r6j0h2N2Td62td64z86x2F4t6vX42DVx404pTBZ4';
 const SITE_URL    = process.env.SITE_URL       || 'https://ultracheng.com';
 
 // 同步返回验签结构（嵌入式，官方固定顺序）

@@ -655,10 +655,10 @@ footer{background:var(--dark);color:#c8a0b8}
       </div>
       <form id="payForm">
         <!-- Merchant credentials (hidden) -->
-        <input type="hidden" name="account"         value="995388">
-        <input type="hidden" name="terminal"        value="99538824">
+        <input type="hidden" name="account"         value="267513">
+        <input type="hidden" name="terminal"        value="26751301">
         <input type="hidden" name="signValue"       id="op-signValue" value="">
-        <input type="hidden" name="key"             value="d17c4e5048fc60ad8896b4df3d781c493818629d20e8b63ea73bd0d07b53b22d7e47fde6e4bd4b78751046171d5d231c5b8dd11941f77b4d0007c5ebd02e0cc7e99981f5de319c829e67b18808c189d70312b8a39eee3547b15b1dbb7b4498d12c7deacd2c62f5e43808772174eefcca968e3b2af2b3b9efdb7fa7ce57d4940f">
+        <input type="hidden" name="key"             value="a863b2bb8b40db1140e9cd3457f1504596b5df707ebfaee9b5ef384f2399b37275e82a78c342292ee493c7edd553735618c3c4bd8a8c0a595c85b467795ac2229b18df835cf80a2e7a7a9c7bfd2b28d9c373618edef39cdbd44cee11a2f6b0b06b27ac9da5cb66d3d2885ea3631485907751e96388b40893fe430bd09332a6dd">
         <input type="hidden" name="order_number"    id="op-order-number" value="">
         <input type="hidden" name="order_currency"  value="USD">
         <input type="hidden" name="order_amount"    id="op-order-amount" value="">
@@ -1138,8 +1138,8 @@ function opPay(){
   var orderNum=opFilterSign(document.getElementById('op-order-number').value);
   var amount=opFilterSign(document.getElementById('op-order-amount').value);
   /* 签名公式（OceanPayment确认）：account+terminal+order_number+order_currency+order_amount+billing_firstName+billing_lastName+billing_email+secureCode */
-  var sign=sha256_digest('995388'+'99538824'+orderNum+'USD'+amount+fn+ln+em+'12345678');
-  console.log('[OP Sign] str=995388+99538824+'+orderNum+'+USD+'+amount+'+'+fn+'+'+ln+'+'+em+'+12345678  hash='+sign);
+  var sign=sha256_digest('267513'+'26751301'+orderNum+'USD'+amount+fn+ln+em+'60L62ZbxnX6NT248pdtfr682r6j0h2N2Td62td64z86x2F4t6vX42DVx404pTBZ4');
+  console.log('[OP Sign] str=267513+26751301+'+orderNum+'+USD+'+amount+'+'+fn+'+'+ln+'+'+em+'+(secureCode)  hash='+sign);
   document.getElementById('op-signValue').value=sign;
   document.getElementById('op-pay-btn').disabled=true;
   var formData=$(f).serializeArray();
@@ -1243,9 +1243,9 @@ renderHomeGrid();
 <script src="https://secure.oceanpayment.com/pages/js/oceanpayment.js"></script>
 <script>
 $(function(){
-  /* sandbox=true → 传 true；上线后改为 Oceanpayment.init('','','',config) */
+  /* 正式环境：第一个参数传空（沙箱才传 true） */
   var config={"showCardName":true};
-  Oceanpayment.init(true,'','zh_CN',config);
+  Oceanpayment.init('','','zh_CN',config);
 });
 </script>
 </body>
