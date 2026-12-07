@@ -938,6 +938,15 @@ function cartTotal(){
   Object.keys(cart).forEach(function(id){ usd += (getProduct(parseInt(id)).price)*(cart[id]); });
   return usd;
 }
+/* 购物车里只有 0.01 测试商品时视为测试订单，免运费 */
+function isTestOnlyCart(){
+  var ids=Object.keys(cart).filter(function(id){return cart[id]>0;});
+  return ids.length>0 && ids.every(function(id){return getProduct(parseInt(id)).price===0.01;});
+}
+function calcShipping(total){
+  if(isTestOnlyCart()) return 0;
+  return total>=50?0:4.99;
+}
 function renderCart(){
   var el = document.getElementById('cart-content');
   var ids = Object.keys(cart).filter(function(id){return cart[id]>0;});
@@ -964,14 +973,14 @@ function renderCart(){
       +'</div>';
   }).join('');
   var total = cartTotal();
-  var shipping = total>=50?0:4.99;
+  var shipping = calcShipping(total);
   el.innerHTML='<div class="cart-layout">'
     +'<div class="cart-items-list">'+rows+'</div>'
     +'<div class="cart-summary">'
     +'<h3>Order Summary</h3>'
     +'<div class="summary-line"><span>Subtotal</span><span>'+fmt(total)+'</span></div>'
     +'<div class="summary-line"><span>Shipping</span><span>'+(shipping===0?'<span style="color:#5a9a5a">FREE</span>':fmt(shipping))+'</span></div>'
-    +(total<50?'<div style="font-size:.73rem;color:var(--pink);margin-top:4px">Add '+fmt(50-total)+' more for free shipping!</div>':'')
+    +(!isTestOnlyCart()&&total<50?'<div style="font-size:.73rem;color:var(--pink);margin-top:4px">Add '+fmt(50-total)+' more for free shipping!</div>':'')
     +'<div class="summary-line total"><span>Total</span><span>'+fmt(total+shipping)+'</span></div>'
     +'<button onclick="openOpCheckout()" style="width:100%;margin-top:16px;padding:13px;background:var(--pink);color:#fff;border:none;border-radius:11px;font-family:var(--font);font-size:.93rem;font-weight:700;cursor:pointer">💳 Pay with Credit Card</button>'
     +'<div class="op-divider">or</div>'
@@ -1070,7 +1079,7 @@ function openOpCheckout(){
     showToast('Your cart is empty!');
     return;
   }
-  var total=cartTotal(), shipping=total>=50?0:4.99;
+  var total=cartTotal(), shipping=calcShipping(total);
   var grandTotal=(total+shipping).toFixed(2);
   var orderNum='UC-'+Math.floor(Math.random()*Math.pow(10,10));
   document.getElementById('op-order-number').value=orderNum;
