@@ -1250,9 +1250,9 @@ renderHomeGrid();
 <script src="https://secure.oceanpayment.com/pages/js/oceanpayment.js"></script>
 <script>
 $(function(){
-  /* sandbox=true → 传 true；上线后改为 Oceanpayment.init('','','',config) */
+  /* 生产环境：第一参数必须是 false/空，传 true 会切到沙箱网关导致 20004 Account and terminal not match */
   var config={"showCardName":true};
-  Oceanpayment.init(true,'','zh_CN',config);
+  Oceanpayment.init(false,'','zh_CN',config);
 });
 </script>
 </body>
