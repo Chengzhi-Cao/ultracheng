@@ -73,7 +73,9 @@ exports.handler = async (event) => {
     const params = new URLSearchParams({
       transaction_status: status,
       order_number: data.order_number || '',
-      order_amount: data.order_amount || ''
+      order_amount: data.order_amount || '',
+      failure_reason: status === '0' ? (data.payment_details || data.error_msg || 'Payment was declined') : '',
+      payment_solutions: status === '0' ? (data.payment_solutions || '') : ''
     });
     return {
       statusCode: 303,

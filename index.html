@@ -236,6 +236,18 @@ select.op-input{appearance:none;-webkit-appearance:none;background-image:url("da
 .order-card-row span:first-child{font-weight:600;color:var(--mid)}
 .order-card-row .hi{color:var(--pink);font-weight:800}
 .success-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+/* ── PAYMENT FAIL PAGE ── */
+.fail-page{max-width:580px;margin:0 auto;padding:60px 20px;text-align:center}
+.fail-icon{font-size:4.5rem;margin-bottom:16px}
+.fail-title{font-family:var(--serif);font-size:2rem;color:#c0392b;margin-bottom:8px}
+.fail-sub{color:var(--mid);margin-bottom:28px;font-size:.95rem}
+.fail-card{background:#fff5f5;border-radius:14px;padding:22px 24px;text-align:left;margin-bottom:20px;border:1px solid #f5c0c0}
+.fail-card-row{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;font-size:.88rem;gap:12px}
+.fail-card-row:not(:last-child){border-bottom:1px solid #f5c0c0}
+.fail-card-row span:first-child{font-weight:600;color:var(--mid);flex-shrink:0}
+.fail-card-row .hi-err{color:#c0392b;font-weight:700;text-align:right}
+.fail-solutions{background:#fffbea;border:1px solid #f0d070;border-radius:10px;padding:14px 18px;margin-bottom:24px;font-size:.85rem;color:#7a6000;text-align:left;line-height:1.6}
+.fail-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 
 /* ── SEARCH OVERLAY ── */
 .search-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:flex-start;justify-content:center;padding-top:110px}
@@ -511,6 +523,27 @@ footer{background:var(--dark);color:#c8a0b8}
   </div>
 </div>
 
+<!-- ══════════════ PAYMENT FAIL PAGE ══════════════ -->
+<div class="page" id="page-payment-fail">
+  <div class="fail-page">
+    <div class="fail-icon">❌</div>
+    <h1 class="fail-title">Payment Failed</h1>
+    <p class="fail-sub">We were unable to process your payment. Please review the details below and try again.</p>
+    <div class="fail-card">
+      <div class="fail-card-row"><span>Order Reference</span><span class="hi-err" id="fail-order-num">—</span></div>
+      <div class="fail-card-row"><span>Failure Reason</span><span class="hi-err" id="fail-reason">Payment was declined</span></div>
+    </div>
+    <div class="fail-solutions">
+      <strong>💡 Suggested Solution:</strong><br>
+      <span id="fail-solutions">Please check your card details, ensure sufficient funds, or contact your issuing bank.</span>
+    </div>
+    <div class="fail-actions">
+      <button class="btn btn-primary" onclick="goPage('cart')">🔄 Try Again</button>
+      <button class="btn btn-outline" onclick="goPage('home')">🏠 Back to Home</button>
+    </div>
+  </div>
+</div>
+
 <!-- ══════════════ FOOTER ══════════════ -->
 <footer>
   <div class="footer-main">
@@ -748,7 +781,7 @@ function fmt(usd){ return curSym + (usd * curRate).toFixed(2); }
 function getProduct(id){ return PRODUCTS.find(function(p){return p.id===id;}); }
 
 // ═══ ROUTING ═══
-var pages = ['home','shop','cart','about','contact','order-success'];
+var pages = ['home','shop','cart','about','contact','order-success','payment-fail'];
 function goPage(name, noHistory){
   pages.forEach(function(p){
     document.getElementById('page-'+p).classList.toggle('active', p===name);
@@ -1100,6 +1133,8 @@ function opPay(){
   var ln=opFilterSign(f.querySelector('[name=billing_lastName]').value.trim());
   var em=opFilterSign(f.querySelector('[name=billing_email]').value.trim());
   if(!fn||!ln||!em){showToast('Please fill in all billing fields.');return;}
+  /* 风控检查：billing_firstName 与 billing_lastName 不能完全相同 */
+  if(fn.toLowerCase()===ln.toLowerCase()){showToast('⚠️ First Name and Last Name cannot be the same. Please enter your real name.');return;}
   var orderNum=opFilterSign(document.getElementById('op-order-number').value);
   var amount=opFilterSign(document.getElementById('op-order-amount').value);
   /* 签名公式（OceanPayment确认）：account+terminal+order_number+order_currency+order_amount+billing_firstName+billing_lastName+billing_email+secureCode */
@@ -1145,10 +1180,14 @@ var oceanpaymentCallBack=function(data){
       } else {
         var errMsg=debugInfo.error_msg||debugInfo.decline_reason||debugInfo.reason||debugInfo.message||debugInfo.payment_details||'';
         var errCode=debugInfo.error_code||debugInfo.response_code||'';
-        var toastMsg='Payment failed (status='+status+(errCode?', code='+errCode:'')+(errMsg?'): '+errMsg:')');
-        console.log('[OP Callback] failed: '+toastMsg);
+        var errSolutions=debugInfo.payment_solutions||'Please check your card details and try a different card or payment method.';
+        if(!errMsg)errMsg='Payment was declined';
+        console.log('[OP Callback] failed: status='+status+(errCode?', code='+errCode:'')+' msg='+errMsg);
+        document.getElementById('fail-order-num').textContent=(lastOrder&&lastOrder.num)||'—';
+        document.getElementById('fail-reason').textContent=errMsg+(errCode?' (code: '+errCode+')':'');
+        document.getElementById('fail-solutions').textContent=errSolutions;
         closeModal('creditcard');
-        showToast(toastMsg);
+        goPage('payment-fail');
       }
     }catch(e){
       console.log('[OP Callback] parse error='+e+' raw='+data);
@@ -1181,12 +1220,17 @@ var oceanpaymentCallBack=function(data){
       goPage('order-success',true);
     });
   } else if(txStatus&&txStatus!=='1'){
-    /* 支付失败或取消：OceanPayment redirect 带 payment_status != 1，直接返回购物车并提示 */
+    /* 支付失败或取消：OceanPayment redirect 带 payment_status != 1，跳转至支付失败页面 */
     console.log('[OP Redirect] Payment failed: status='+txStatus+' full params='+window.location.search);
     document.addEventListener('DOMContentLoaded',function(){
-      history.replaceState({},'',window.location.pathname+'#cart');
-      goPage('cart');
-      setTimeout(function(){showToast('⚠️ Payment failed. Please check card details and try again.');},300);
+      var failOrder=params.get('order_number')||'—';
+      var failReason=params.get('failure_reason')||(txStatus==='0'?'Payment was declined':'Payment was not completed');
+      var failSolutions=params.get('payment_solutions')||'Please check your card details and try a different card or payment method.';
+      document.getElementById('fail-order-num').textContent=failOrder;
+      document.getElementById('fail-reason').textContent=failReason;
+      document.getElementById('fail-solutions').textContent=failSolutions;
+      history.replaceState({},'',window.location.pathname+'#payment-fail');
+      goPage('payment-fail');
     });
   }
 })();
